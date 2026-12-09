@@ -1,0 +1,150 @@
+# Criado com: nano .github/workflows/atualizar-bloqueios.yml
+#
+# Lê os ofícios da pasta OFICIOS (Drive), atualiza Websites_for_block e
+# abre um Pull Request. Nada vai para a main sem alguém fazer o merge.
+#
+# Dois jobs de propósito:
+#   extrair  → processa PDFs de terceiros (entrada não confiável) SEM nenhuma
+#              permissão de escrita. Um PDF malicioso que explore o parser
+#              não tem token para alterar o repositório.
+#   publicar → só aplica o patch gerado e abre o PR. Não abre nenhum PDF.
+name: Atualizar lista de bloqueio
+
+on:
+  workflow_dispatch:
+    inputs:
+      ocr_modo:
+        description: "Modo de OCR"
+        type: choice
+        options: [auto, agressivo]
+        default: auto
+  schedule:
+    # Dias úteis às 16:43 de Brasília (cron do GitHub é sempre UTC).
+    # Minuto quebrado: no :00 a fila do GitHub atrasa ou pula execuções.
+    - cron: "43 19 * * 1-5"
+
+# Duas execuções ao mesmo tempo brigariam pela mesma branch do PR.
+concurrency:
+  group: atualizar-bloqueios
+  cancel-in-progress: false
+
+permissions: {}
+
+env:
+  BRANCH_PR: automacao/atualizar-bloqueios
+
+jobs:
+  extrair:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    permissions:
+      contents: read
+    outputs:
+      gate:   ${{ steps.run.outputs.gate }}
+      mudou:  ${{ steps.run.outputs.mudou }}
+      versao: ${{ steps.run.outputs.versao }}
+    steps:
+      - name: Checkout (sem credencial gravada)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Dependências do sistema (OCR)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-por
+          tesseract --version | head -n1
+          # Sem o idioma 'por' o OCR roda, mas lê pior: falha aqui, não no PR.
+          tesseract --list-langs | grep -qx por || { echo "::error::tesseract sem idioma 'por'"; exit 1; }
+
+      - name: Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: ferramentas/requirements.txt
+
+      - name: Dependências Python
+        run: pip install -r ferramentas/requirements.txt
+
+      - name: Extrair, consolidar e auditar
+        id: run
+        env:
+          GDRIVE_SA_JSON:   ${{ secrets.GDRIVE_SA_JSON }}
+          GDRIVE_FOLDER_ID: ${{ vars.GDRIVE_FOLDER_ID }}
+          OCR_MODO:         ${{ inputs.ocr_modo }}
+          OPERADOR:         ${{ github.actor }}
+        run: python ferramentas/upd_blocked_sites.py --trabalho "$RUNNER_TEMP/updblocked"
+
+      - name: Gerar patch
+        if: steps.run.outputs.mudou == 'true'
+        run: |
+          git add -A
+          git diff --cached --binary > "$RUNNER_TEMP/updblocked/mudancas.patch"
+          git diff --cached --stat
+
+      - name: Guardar relatório e patch
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: relatorio-${{ github.run_number }}
+          path: ${{ runner.temp }}/updblocked/*.*
+          if-no-files-found: ignore
+          retention-days: 90
+
+      - name: Gate reprovado
+        if: steps.run.outputs.gate == 'FAIL'
+        run: |
+          echo "::error::Gate FAIL — nenhum PR foi aberto. Veja o resumo desta execução."
+          exit 1
+
+  publicar:
+    needs: extrair
+    if: needs.extrair.outputs.gate != 'FAIL' && needs.extrair.outputs.mudou == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+
+      - name: Baixar patch
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with:
+          name: relatorio-${{ github.run_number }}
+          path: ${{ runner.temp }}/pacote
+
+      - name: Abrir ou atualizar o PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GATE:     ${{ needs.extrair.outputs.gate }}
+          VERSAO:   ${{ needs.extrair.outputs.versao }}
+          PACOTE:   ${{ runner.temp }}/pacote
+        run: |
+          set -Eeuo pipefail
+          trap 'echo "::error::falhou na linha $LINENO"' ERR
+
+          git config user.name  "RouterX Automation"
+          git config user.email "automation@routerx.net.br"
+
+          # A branch nasce sempre da main atual: o PR mostra só o que ESTA
+          # execução mudou, sem acumular restos de execuções anteriores.
+          git switch -C "$BRANCH_PR"
+          git apply --index "$PACOTE/mudancas.patch"
+          git commit -q -m "Lista de bloqueio - versão $VERSAO" \
+                        -m "Gate: $GATE · execução $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          git push --force origin "$BRANCH_PR"
+
+          titulo="Lista de bloqueio · versão $VERSAO · gate $GATE"
+          pr=$(gh pr list --head "$BRANCH_PR" --state open --json number --jq '.[0].number // empty')
+          if [[ -n "$pr" ]]; then
+            gh pr edit "$pr" --title "$titulo" --body-file "$PACOTE/relatorio_pr.md"
+            url=$(gh pr view "$pr" --json url --jq .url)
+          else
+            url=$(gh pr create --base main --head "$BRANCH_PR" \
+                    --title "$titulo" --body-file "$PACOTE/relatorio_pr.md")
+          fi
+          echo "PR: $url"
+          echo "### PR para revisão: $url" >> "$GITHUB_STEP_SUMMARY"
