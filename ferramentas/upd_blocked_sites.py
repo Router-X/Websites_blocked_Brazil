@@ -619,6 +619,14 @@ def baixar_do_drive(destino_dir, manifesto):
 
 
 # ══════════════════════════ execução ══════════════════════════
+def _ref(nome, drive_id):
+    """Nome do ofício + link do Drive. O link só abre para quem tem acesso à
+    pasta OFICIOS, então pode ir para o PR público sem expor o conteúdo."""
+    if drive_id:
+        return f"**{nome}** ([abrir no Drive](https://drive.google.com/file/d/{drive_id}/view))"
+    return f"**{nome}**"
+
+
 def main():
     global REPO_PATH, INSTITUCIONAIS, LEGITIMOS, RUIDO_MANUAL, DESBLOQUEADOS
     global DESBLOQ_META, TLDS_VALIDOS, ORIGEM_TLD
@@ -734,7 +742,7 @@ def main():
     titulo("PROCESSAMENTO DOS OFÍCIOS")
     total_novos = 0
     oficios_desbloqueio, sem_dominio, erros_extracao = [], [], []
-    via_ocr = {}
+    via_ocr = []
     pulados = lidos = 0
 
     for arq in arquivos:
@@ -756,21 +764,26 @@ def main():
         print(f"\n  {C.B}{exibir}{C.R}", flush=True)
         r = extrair_dominios(caminho, exibir)
 
+        did = dmeta.get("id")
         if r["erro"]:
-            erros_extracao.append((exibir, r["erro"]))
+            erros_extracao.append((exibir, did, r["erro"]))
+        # O trecho do ofício ao redor de "desbloqueio" fica só aqui dentro:
+        # o repositório é público, e alguns ofícios são sigilosos. Para o
+        # relatório vai apenas o nome e o link do Drive (que exige acesso).
         if r["sinal_desbloqueio"]:
-            oficios_desbloqueio.append((exibir, r["sinal_desbloqueio"]))
+            oficios_desbloqueio.append((exibir, did))
             alerta("menciona desbloqueio — processado assim mesmo, confira no PR")
         if r["status"] == "erro":
             erro(f"falha na leitura: {r['erro']}")
             continue
         if r["status"] == "vazio":
-            sem_dominio.append(exibir)
+            sem_dominio.append((exibir, did))
             alerta("nenhum domínio extraído")
             continue
         if r["ocr_paginas"]:
-            via_ocr[exibir] = {"paginas": r["ocr_paginas"],
-                               "dominios": sorted(r["ocr_dominios"])}
+            # Lista, não dict por nome: ofícios homônimos se sobrescreveriam.
+            via_ocr.append({"nome": exibir, "id": did, "paginas": r["ocr_paginas"],
+                            "dominios": sorted(r["ocr_dominios"])})
             info(f"OCR nas páginas {r['ocr_paginas']}")
 
         existentes = set(load_domains_from_file(file_domain))
@@ -807,7 +820,7 @@ def main():
     kv("Sem domínio", len(sem_dominio))
     kv("Com OCR", len(via_ocr))
     kv("Erros de extração", len(erros_extracao), C.VM if erros_extracao else C.D)
-    for n, e in erros_extracao:
+    for n, _did, e in erros_extracao:
         erro(f"{n} {C.D}→ {e}{C.R}")
 
     # ── Consolidação (Célula 7) ──
@@ -974,19 +987,22 @@ def main():
         md("Foram processados como bloqueio. Se algum for ordem de desbloqueio, "
            "**não faça o merge**: liste os domínios em `desbloqueados.txt` na `main` "
            "e rode o workflow de novo — este PR é recriado sem eles.\n")
-        for n, t in oficios_desbloqueio:
-            md(f"- **{n}**: …{t[:200]}…")
+        md("O trecho do ofício não é reproduzido aqui (repositório público). "
+           "Abra pelo link do Drive.\n")
+        for n, did in oficios_desbloqueio:
+            md(f"- {_ref(n, did)}")
         md("\n</details>\n")
     if via_ocr:
         md("<details><summary>Domínios lidos por OCR (confira contra o PDF: rn/m, l/1, 0/O)</summary>\n")
-        for n, d in via_ocr.items():
-            md(f"- **{n}** — pág. {d['paginas']}: " + ", ".join(f"`{x}`" for x in d["dominios"]))
+        for d in via_ocr:
+            md(f"- {_ref(d['nome'], d['id'])} — pág. {d['paginas']}: "
+               + ", ".join(f"`{x}`" for x in d["dominios"]))
         md("\n</details>\n")
     if sem_dominio:
         md("<details><summary>Ofícios sem nenhum domínio</summary>\n")
         md("Não entram no manifesto: serão relidos na próxima execução.\n")
-        for n in sem_dominio:
-            md(f"- {n}")
+        for n, did in sem_dominio:
+            md(f"- {_ref(n, did)}")
         md("\n</details>\n")
     if COLUNAS_IGNORADAS:
         md("<details><summary>Colunas de planilha ignoradas (cabeçalho de desbloqueio)</summary>\n")
@@ -995,8 +1011,8 @@ def main():
         md("\n</details>\n")
     if erros_extracao:
         md("<details><summary>Erros de extração</summary>\n")
-        for n, e in erros_extracao:
-            md(f"- **{n}**: `{e[:200]}`")
+        for n, did, e in erros_extracao:
+            md(f"- {_ref(n, did)}: `{e[:200]}`")
         md("\n</details>\n")
     if desbl:
         md("### Removidos por ordem de desbloqueio")
