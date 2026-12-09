@@ -21071,6 +21071,13 @@
     "ocr": true,
     "operador": "Max-RouterX"
   },
+  "2883f6c6b9a4a908ac67596b6259802c5ff4e10d300d9f4aa16ac59e28b3cbd3": {
+    "arquivo": "II - Ofício nº 1130_2026_FIGF6_FIGF_SFI-ANATEL.pdf",
+    "data": "2026-12-09T14:30:37",
+    "dominios": [],
+    "ocr": false,
+    "operador": "Equipe-RouterX"
+  },
   "288530930b8a7b37c455bb22dd1aeae2882ce24c5bebff5fa361793b718a9da0": {
     "arquivo": "Ofício n° 205-2026 - Ciberlab.pdf",
     "data": "2026-08-10T18:44:30",
@@ -40056,6 +40063,13 @@
       "www.83lle.vip",
       "www.xodo777.com"
     ],
+    "ocr": false,
+    "operador": "Equipe-RouterX"
+  },
+  "545c8923ddd4d7e6431b7a7aa11a9b5243db48a70cd8b367be68de88c4c68b7d": {
+    "arquivo": "I - Ofício nº 4292_2026_CIBERLAB-DIOPI_DIOPI_SENASP_MJ.pdf",
+    "data": "2026-12-09T14:30:38",
+    "dominios": [],
     "ocr": false,
     "operador": "Equipe-RouterX"
   },
