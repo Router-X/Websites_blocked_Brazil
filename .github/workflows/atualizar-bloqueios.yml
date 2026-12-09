@@ -88,7 +88,15 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
           name: relatorio-${{ github.run_number }}
-          path: ${{ runner.temp }}/updblocked/*.*
+          # Lista fechada, não curinga: o repositório é público e os ofícios
+          # baixados ficam em updblocked/oficios/. Um glob mais largo
+          # publicaria ofícios sigilosos como artifact.
+          path: |
+            ${{ runner.temp }}/updblocked/relatorio.md
+            ${{ runner.temp }}/updblocked/relatorio_pr.md
+            ${{ runner.temp }}/updblocked/adicionados.txt
+            ${{ runner.temp }}/updblocked/removidos.txt
+            ${{ runner.temp }}/updblocked/mudancas.patch
           if-no-files-found: ignore
           retention-days: 90
 
