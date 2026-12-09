@@ -1,0 +1,13 @@
+# Dependências do upd_blocked_sites.py (instaladas pelo workflow).
+# camelot 1.x não usa mais ghostscript: o extra [base] deixou de existir.
+pymupdf>=1.24
+camelot-py>=1.0
+opencv-python-headless
+pytesseract
+pillow
+pandas
+openpyxl            # .xlsx
+odfpy               # .ods
+xlrd                # .xls
+google-api-python-client
+google-auth
