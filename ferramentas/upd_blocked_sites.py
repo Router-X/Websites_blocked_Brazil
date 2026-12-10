@@ -12,12 +12,34 @@ O merge do PR é a revisão humana: substitui as flags REVISADO e DRY_RUN do
 notebook, com registro de quem aprovou cada publicação.
 
 Uso:
-  python ferramentas/upd_blocked_sites.py                  # Drive (GDRIVE_SA_JSON)
-  python ferramentas/upd_blocked_sites.py --pasta-local X  # teste sem Drive
+  python ferramentas/upd_blocked_sites.py --so-baixar            # etapa 1: Drive (precisa de GDRIVE_SA_JSON)
+  python ferramentas/upd_blocked_sites.py --meta-drive ARQ.json  # etapa 2: processa (SEM a chave)
+  python ferramentas/upd_blocked_sites.py                        # as duas juntas (uso local)
+  python ferramentas/upd_blocked_sites.py --pasta-local X        # teste sem Drive
+
+O repositório é PÚBLICO e alguns ofícios são sigilosos. Nenhuma saída
+(log, resumo, PR, artifact, processados.json) leva nome de arquivo nem texto
+de ofício: só o rótulo "drive:<ID>" (o link exige acesso à pasta) ou
+"sha256:<prefixo>".
 
 Código de saída: 0 = rodou (o veredito vai em gate=PASS|REVER|FAIL),
                  1 = erro fatal (credencial, ambiente, repositório).
+
+VERSÕES DO SCRIPT (não confundir com o arquivo 'version', que é o serial da LISTA)
+  3.1.0  2026-12-10  Versão do script no log, no relatório e no PR; o workflow
+                     declara a versão que espera e a execução falha se o
+                     arquivo no repositório for outro (evita colar versão velha).
+  3.0.0  2026-12-10  Nenhum nome de arquivo em saída pública (rótulo drive:/sha256:);
+                     download do Drive em passo separado, parse sem a chave;
+                     opção anonimizar_historico; allowlist de arquivos no publicar.
+  2.0.0  2026-12-09  Trecho do texto dos ofícios removido do relatório/PR (repo
+                     público); artifact com lista fechada de arquivos.
+  1.0.0  2026-12-09  Porta do notebook updBlockedSites_8_8 para GitHub Actions:
+                     PR como revisão humana, Drive por md5/ID, ofícios homônimos,
+                     planilha nativa do Google, correção do warn() da Célula 3.5.
 """
+__version__ = "3.1.0"   # atualizar junto com o cabeçalho acima e com o workflow
+
 import argparse
 import hashlib
 import io
@@ -362,7 +384,8 @@ def extrair_de_planilha(caminho, nome_exibicao):
         cabec = [str(x) if x is not None else "" for x in df.iloc[0].tolist()]
         cols_pular = {i for i, h in enumerate(cabec) if RE_COL_DESBLOQ.search(h)}
         for i in cols_pular:
-            COLUNAS_IGNORADAS.append((nome_exibicao, nome_aba, cabec[i]))
+            # Nome da aba fica de fora: é texto do ofício e pode identificar o caso.
+            COLUNAS_IGNORADAS.append((nome_exibicao, cabec[i][:60]))
         for ci in range(df.shape[1]):
             if ci in cols_pular:
                 continue
@@ -488,10 +511,15 @@ def salvar_manifesto(p, m):
         json.dump(m, f, ensure_ascii=False, indent=2, sort_keys=True)
         f.write("\n")
 
+def rotulo_manifesto(sha, r):
+    """Rótulo público de uma entrada do manifesto, mesmo as antigas que ainda
+    guardam o nome do arquivo: o nome nunca sai daqui."""
+    return f"drive:{r['drive_id']}" if r.get("drive_id") else f"sha256:{sha[:12]}"
+
 def origem_do_dominio(alvo, manifesto):
-    for _h, r in manifesto.items():
+    for h, r in manifesto.items():
         if alvo in r.get("dominios", []):
-            return f"{r['arquivo']} · {r['data']} · {r['operador']}"
+            return f"{rotulo_manifesto(h, r)} · {r['data']} · {r['operador']}"
     return "sem registro (anterior ao manifesto)"
 
 def load_version_from_file(p):
@@ -523,13 +551,19 @@ MIMES_ACEITOS = {
     MIME_GSHEET,                                       # planilha nativa do Google
 }
 
+EXT_POR_MIME = {
+    "application/pdf": ".pdf",
+    MIME_XLSX: ".xlsx",
+    "application/vnd.oasis.opendocument.spreadsheet": ".ods",
+    "application/vnd.ms-excel": ".xls",
+    MIME_GSHEET: ".xlsx",                              # exportada como .xlsx
+}
+
 def _nome_local(f):
-    # O ID do Drive entra no nome local porque a ANATEL repete nomes de
-    # arquivo, e o exists() do notebook descartava em silêncio o 2º homônimo.
-    base = f["name"]
-    if f["mimeType"] == MIME_GSHEET and not base.lower().endswith(".xlsx"):
-        base += ".xlsx"
-    return f"{f['id']}__{base}"
+    # Só o ID do Drive, sem o nome original: mensagens de erro do PyMuPDF e
+    # do pandas trazem o caminho do arquivo, e o log é público. O ID também
+    # resolve os homônimos que o notebook descartava em silêncio.
+    return f"{f['id']}{EXT_POR_MIME[f['mimeType']]}"
 
 def baixar_do_drive(destino_dir, manifesto):
     """Baixa só o que o manifesto não conhece. Retorna (meta, ja_processados)."""
@@ -588,7 +622,7 @@ def baixar_do_drive(destino_dir, manifesto):
             ja_processados += 1
             continue
         nome = _nome_local(f)
-        meta[nome] = {"id": f["id"], "nome": f["name"], "md5": md5, "rev": rev}
+        meta[nome] = {"id": f["id"], "md5": md5, "rev": rev}   # sem o nome, de propósito
         destino = os.path.join(destino_dir, nome)
         if os.path.exists(destino):
             continue
@@ -611,7 +645,7 @@ def baixar_do_drive(destino_dir, manifesto):
             if os.path.exists(destino):
                 os.remove(destino)
             meta.pop(nome, None)
-            alerta(f"falha ao baixar '{f['name']}': {str(e)[:80]}")
+            alerta(f"falha ao baixar drive:{f['id']}: {type(e).__name__}")
 
     kv("Já processados (ID no Drive)", ja_processados, C.D)
     kv("Baixados agora", baixados)
@@ -619,12 +653,12 @@ def baixar_do_drive(destino_dir, manifesto):
 
 
 # ══════════════════════════ execução ══════════════════════════
-def _ref(nome, drive_id):
-    """Nome do ofício + link do Drive. O link só abre para quem tem acesso à
-    pasta OFICIOS, então pode ir para o PR público sem expor o conteúdo."""
+def _ref(rotulo, drive_id):
+    """Rótulo do ofício + link do Drive. O link só abre para quem tem acesso
+    à pasta OFICIOS; o nome do arquivo aparece lá, não aqui."""
     if drive_id:
-        return f"**{nome}** ([abrir no Drive](https://drive.google.com/file/d/{drive_id}/view))"
-    return f"**{nome}**"
+        return f"`{rotulo}` ([abrir no Drive](https://drive.google.com/file/d/{drive_id}/view))"
+    return f"`{rotulo}`"
 
 
 def main():
@@ -632,12 +666,28 @@ def main():
     global DESBLOQ_META, TLDS_VALIDOS, ORIGEM_TLD
 
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    ap.add_argument("--version", action="version", version=f"upd_blocked_sites {__version__}")
     ap.add_argument("--repo", default=".", help="raiz do repositório (padrão: .)")
     ap.add_argument("--pasta-local", help="lê ofícios desta pasta em vez do Drive (teste)")
+    ap.add_argument("--so-baixar", action="store_true",
+                    help="etapa 1: só baixa do Drive e grava drive_meta.json; não abre nenhum PDF")
+    ap.add_argument("--meta-drive", help="etapa 2: usa os downloads da etapa 1, sem acessar o Drive")
+    ap.add_argument("--anonimizar-historico", action="store_true",
+                    default=os.environ.get("ANONIMIZAR_HISTORICO") == "true",
+                    help="troca o nome de arquivo das entradas antigas do manifesto pelo rótulo")
     ap.add_argument("--trabalho", default=os.path.join(
         os.environ.get("RUNNER_TEMP", "/tmp"), "updblocked"),
         help="pasta de trabalho FORA do repo (downloads e relatório)")
     args = ap.parse_args()
+
+    titulo(f"updBlockedSites · script v{__version__}")
+    # O workflow declara a versão que espera. Se o arquivo no repositório for
+    # outro (versão antiga colada por engano), para aqui, antes de tocar em
+    # Drive ou dados — foi o que aconteceu na troca da v1 para a v2.
+    esperada = os.environ.get("VERSAO_SCRIPT_ESPERADA")
+    if esperada and esperada != __version__:
+        falhar(f"Script no repositório é v{__version__}, o workflow espera v{esperada}.",
+               "Atualize ferramentas/upd_blocked_sites.py e o workflow juntos, da mesma versão.")
 
     REPO_PATH = os.path.abspath(args.repo)
     trabalho  = os.path.abspath(args.trabalho)
@@ -652,6 +702,21 @@ def main():
     file_domain  = os.path.join(REPO_PATH, "Websites_for_block")
     file_version = os.path.join(REPO_PATH, "version")
     manifesto_p  = os.path.join(REPO_PATH, "processados.json")
+    meta_p       = os.path.join(trabalho, "drive_meta.json")
+
+    # Etapa 1 roda num passo separado, o ÚNICO com a chave do Drive. Ela não
+    # abre nenhum PDF: um arquivo malicioso que explore o parser, na etapa 2,
+    # não encontra a chave no ambiente.
+    if args.so_baixar:
+        titulo("DOWNLOAD DO DRIVE")
+        meta, ja = baixar_do_drive(dir_oficios, carregar_manifesto(manifesto_p))
+        with open(meta_p, "w", encoding="utf-8") as f:
+            json.dump({"meta": meta, "ja_processados": ja}, f)
+        ok(f"Etapa 1 concluída · {len(meta)} arquivo(s) novo(s)")
+        return 0
+    if args.meta_drive and os.environ.get("GDRIVE_SA_JSON"):
+        falhar("GDRIVE_SA_JSON presente na etapa de processamento.",
+               "A chave deve existir só no passo --so-baixar do workflow.")
 
     # ── Ambiente ──
     titulo("AMBIENTE")
@@ -669,6 +734,7 @@ def main():
         falhar("Camelot indisponível.", "Confira o requirements.txt.")
     if not os.path.isdir(os.path.join(REPO_PATH, ".git")):
         falhar(f"{REPO_PATH} não é um repositório git.")
+    kv("Script", f"v{__version__}")
     kv("Operador", OPERADOR)
     kv("Modo OCR", f"{OCR_MODO} @ {OCR_DPI}dpi")
     kv("Repositório", REPO_PATH)
@@ -719,9 +785,25 @@ def main():
     # ── Fonte dos ofícios ──
     titulo("FONTE DOS OFÍCIOS")
     manifesto = carregar_manifesto(manifesto_p)
+    if args.anonimizar_historico:
+        # Decisão do operador (input do workflow): apaga o nome das entradas
+        # antigas no arquivo ATUAL. O histórico do git e os forks continuam
+        # com os nomes; isto só impede que a exposição continue.
+        n_anon = 0
+        for h, r in manifesto.items():
+            rot = rotulo_manifesto(h, r)
+            if r.get("arquivo") != rot:
+                r["arquivo"] = rot; n_anon += 1
+        alerta(f"Histórico anonimizado: {n_anon} nome(s) substituído(s) por rótulo")
     if args.pasta_local:
         info(f"Modo local: {dir_oficios} (Drive ignorado)")
         drive_meta, ja_processados = {}, 0
+    elif args.meta_drive:
+        with open(args.meta_drive, encoding="utf-8") as f:
+            _m = json.load(f)
+        drive_meta, ja_processados = _m["meta"], _m["ja_processados"]
+        kv("Já processados (ID no Drive)", ja_processados, C.D)
+        kv("Novos para avaliar", len(drive_meta))
     else:
         drive_meta, ja_processados = baixar_do_drive(dir_oficios, manifesto)
 
@@ -748,8 +830,9 @@ def main():
     for arq in arquivos:
         caminho = os.path.join(dir_oficios, arq)
         dmeta   = drive_meta.get(arq, {})
-        exibir  = dmeta.get("nome", arq)
         digest  = sha256(caminho)
+        # Rótulo público: nunca o nome do arquivo (o repositório é público).
+        exibir  = f"drive:{dmeta['id']}" if dmeta.get("id") else f"sha256:{digest[:12]}"
 
         if digest in manifesto:
             # Entradas anteriores à migração não têm a identidade do Drive:
@@ -967,6 +1050,7 @@ def main():
     md(f"| Variação | {pct:.2f}% |")
     md(f"| TLDs | {num(len(TLDS_VALIDOS))} · {ORIGEM_TLD} |")
     md(f"| Disparado por | {OPERADOR} |")
+    md(f"| Script | `upd_blocked_sites v{__version__}` |")
     md()
     md("### Verificações")
     md("| | Verificação | Detalhe |")
@@ -1006,8 +1090,8 @@ def main():
         md("\n</details>\n")
     if COLUNAS_IGNORADAS:
         md("<details><summary>Colunas de planilha ignoradas (cabeçalho de desbloqueio)</summary>\n")
-        for a, aba, col in COLUNAS_IGNORADAS:
-            md(f"- {a} [{aba}] → `{col}`")
+        for a, col in COLUNAS_IGNORADAS:
+            md(f"- `{a}` → `{col}`")
         md("\n</details>\n")
     if erros_extracao:
         md("<details><summary>Erros de extração</summary>\n")
@@ -1062,6 +1146,7 @@ def main():
             f.write(relatorio)
     if os.environ.get("GITHUB_OUTPUT"):
         with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
+            f.write(f"script={__version__}\n")
             f.write(f"gate={gate}\nmudou={'true' if mudou else 'false'}\n"
                     f"versao={new_version}\nlidos={lidos}\n"
                     f"adicionados={len(adicionados)}\nremovidos={len(removidos)}\n")
