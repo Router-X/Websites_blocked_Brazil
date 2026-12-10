@@ -27,3 +27,4 @@ apnews.com                | OF | -
 cointelegraph.com         | OF | -
 tradingview.com           | OF | -
 espacocasa.com            | OF | -
+agilize.com.br            | OF | -
