@@ -1,5 +1,9 @@
 # Criado com: nano .github/workflows/atualizar-bloqueios.yml
 #
+# Versão 3.1.0 (2026-12-10) — anda junto com ferramentas/upd_blocked_sites.py.
+# Histórico de versões: cabeçalho do script. Ao trocar de versão, atualize
+# os DOIS arquivos e o VERSAO_SCRIPT_ESPERADA abaixo.
+#
 # Lê os ofícios da pasta OFICIOS (Drive), atualiza Websites_for_block e
 # abre um Pull Request. Nada vai para a main sem alguém fazer o merge.
 #
@@ -18,6 +22,10 @@ on:
         type: choice
         options: [auto, agressivo]
         default: auto
+      anonimizar_historico:
+        description: "Trocar os nomes de arquivo antigos do processados.json por rótulos (uma vez)"
+        type: boolean
+        default: false
   schedule:
     # Dias úteis às 16:43 de Brasília (cron do GitHub é sempre UTC).
     # Minuto quebrado: no :00 a fila do GitHub atrasa ou pula execuções.
@@ -32,6 +40,9 @@ permissions: {}
 
 env:
   BRANCH_PR: automacao/atualizar-bloqueios
+  # O script falha se a versão dele for diferente desta: pega o caso de
+  # atualizar um arquivo e esquecer o outro, ou colar uma versão antiga.
+  VERSAO_SCRIPT_ESPERADA: "3.1.0"
 
 jobs:
   extrair:
@@ -67,14 +78,25 @@ jobs:
       - name: Dependências Python
         run: pip install -r ferramentas/requirements.txt
 
-      - name: Extrair, consolidar e auditar
-        id: run
+      # Único passo com a chave do Drive. Só baixa; não abre nenhum PDF.
+      - name: Baixar ofícios do Drive
         env:
           GDRIVE_SA_JSON:   ${{ secrets.GDRIVE_SA_JSON }}
           GDRIVE_FOLDER_ID: ${{ vars.GDRIVE_FOLDER_ID }}
-          OCR_MODO:         ${{ inputs.ocr_modo }}
-          OPERADOR:         ${{ github.actor }}
-        run: python ferramentas/upd_blocked_sites.py --trabalho "$RUNNER_TEMP/updblocked"
+        run: python ferramentas/upd_blocked_sites.py --so-baixar --trabalho "$RUNNER_TEMP/updblocked"
+
+      # Lê PDFs de terceiros SEM a chave no ambiente: um PDF que explore o
+      # parser não tem credencial para roubar.
+      - name: Extrair, consolidar e auditar
+        id: run
+        env:
+          OCR_MODO:             ${{ inputs.ocr_modo }}
+          ANONIMIZAR_HISTORICO: ${{ inputs.anonimizar_historico }}
+          OPERADOR:             ${{ github.actor }}
+        run: |
+          python ferramentas/upd_blocked_sites.py \
+            --meta-drive "$RUNNER_TEMP/updblocked/drive_meta.json" \
+            --trabalho   "$RUNNER_TEMP/updblocked"
 
       - name: Gerar patch
         if: steps.run.outputs.mudou == 'true'
@@ -141,8 +163,27 @@ jobs:
           # execução mudou, sem acumular restos de execuções anteriores.
           git switch -C "$BRANCH_PR"
           git apply --index "$PACOTE/mudancas.patch"
+
+          # O patch vem do job que leu PDFs de terceiros. Só os arquivos de
+          # dados da automação podem mudar: alteração no script ou em
+          # qualquer outro arquivo, ou troca de modo/symlink, é recusada
+          # antes do push — não depende de o revisor achar a linha num PR
+          # de milhares de linhas.
+          permitidos='^(Websites_for_block|version|tlds\.txt|processados\.json|desbloqueados\.txt|ignore-(institucionais|legitimos|ruido)\.txt)$'
+          fora=$(git diff --cached --name-only | grep -Ev "$permitidos" || true)  # grep sem match = lista vazia, é o caso bom
+          if [[ -n "$fora" ]]; then
+            echo "::error::Patch altera arquivos fora da lista permitida: $(echo "$fora" | tr '\n' ' ')"
+            exit 1
+          fi
+          # 'create mode 100644' é arquivo novo normal; só barra troca de modo,
+          # executável (100755) e symlink (120000).
+          if git diff --cached --summary | grep -Eq 'mode change|100755|120000'; then
+            echo "::error::Patch altera permissão ou cria symlink — recusado."
+            git diff --cached --summary
+            exit 1
+          fi
           git commit -q -m "Lista de bloqueio - versão $VERSAO" \
-                        -m "Gate: $GATE · execução $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+                        -m "Gate: $GATE · script v$VERSAO_SCRIPT_ESPERADA · execução $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
           git push --force origin "$BRANCH_PR"
 
           titulo="Lista de bloqueio · versão $VERSAO · gate $GATE"
