@@ -1,6 +1,7 @@
 # Criado com: nano .github/workflows/atualizar-bloqueios.yml
 #
 # Versão 3.1.0 (2026-12-10) — anda junto com ferramentas/upd_blocked_sites.py.
+# Agenda alterada em 2026-12-12: todo dia 11:38 (antes: dias úteis 16:43).
 # Histórico de versões: cabeçalho do script. Ao trocar de versão, atualize
 # os DOIS arquivos e o VERSAO_SCRIPT_ESPERADA abaixo.
 #
@@ -27,9 +28,10 @@ on:
         type: boolean
         default: false
   schedule:
-    # Dias úteis às 16:43 de Brasília (cron do GitHub é sempre UTC).
+    # Todo dia às 11:38 de Brasília = 14:38 UTC (o cron do GitHub é sempre
+    # UTC; Brasília é UTC-3 o ano todo, sem horário de verão desde 2019).
     # Minuto quebrado: no :00 a fila do GitHub atrasa ou pula execuções.
-    - cron: "43 19 * * 1-5"
+    - cron: "38 14 * * *"
 
 # Duas execuções ao mesmo tempo brigariam pela mesma branch do PR.
 concurrency:
