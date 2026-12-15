@@ -24275,6 +24275,16 @@
     "ocr": false,
     "operador": "Equipe-RouterX"
   },
+  "2582dc17b1ab9f0417d1a1d1047bfc90c45848d8822eafb90f3d908fffcdd87a": {
+    "arquivo": "drive:1K5wQNMJyQ1V1DICE6C4GqNuh7U8V41wM",
+    "data": "2026-12-15T13:26:02",
+    "dominios": [],
+    "drive_id": "1K5wQNMJyQ1V1DICE6C4GqNuh7U8V41wM",
+    "drive_md5": "3b94896d637d7ddb8b57a092163e5e7a",
+    "drive_rev": null,
+    "ocr": false,
+    "operador": "maxrouterx"
+  },
   "25baa1c1e56434871e1a5c8c33d79c0380896386d46d82efc5c7bd51ff8db4e2": {
     "arquivo": "sha256:25baa1c1e564",
     "data": "2026-11-18T18:48:55",
@@ -27475,6 +27485,16 @@
     "dominios": [],
     "ocr": false,
     "operador": "Max-RouterX"
+  },
+  "30196b1afda229e8e222d1da03e67a5c2f75b3058a643c7bdda3d4971c10cff4": {
+    "arquivo": "drive:1vK1qpAjtaBUyuVikuBBe-H1_6KghixWr",
+    "data": "2026-12-15T13:27:41",
+    "dominios": [],
+    "drive_id": "1vK1qpAjtaBUyuVikuBBe-H1_6KghixWr",
+    "drive_md5": "3bfa3f9834df28c08047d7a7aeb5b3cc",
+    "drive_rev": null,
+    "ocr": false,
+    "operador": "maxrouterx"
   },
   "3028046aa19be4e5d23c39f2034e023ad85bb910d44fc111ed0af682f3000e53": {
     "arquivo": "sha256:3028046aa19b",
@@ -32300,6 +32320,16 @@
     ],
     "ocr": false,
     "operador": "Max-RouterX"
+  },
+  "3551a5ce6e27b4f7bc6eed3776f4c7f631eaec62bf23403cf50affdb17ca0d3c": {
+    "arquivo": "drive:1Tz7EtIJbjefFYgTaFro5xZS-DuJMjJEZ",
+    "data": "2026-12-15T13:26:02",
+    "dominios": [],
+    "drive_id": "1Tz7EtIJbjefFYgTaFro5xZS-DuJMjJEZ",
+    "drive_md5": "86c340bd8b3cb89305f3b04a4bc7cb75",
+    "drive_rev": null,
+    "ocr": false,
+    "operador": "maxrouterx"
   },
   "356ff1e977964a60003facf77ef2ea728272dc52113b68415f78a34610e7e2a7": {
     "arquivo": "sha256:356ff1e97796",
@@ -39607,6 +39637,16 @@
     "ocr": false,
     "operador": "Equipe-RouterX"
   },
+  "4418c6aaaecbf646f19e5a2ced96eb4f9c4b581d525cdb884fb71ec17afe43f4": {
+    "arquivo": "drive:1ePrruHcCdYOHuMnF1GQMzLKCI1_wwhB6",
+    "data": "2026-12-15T13:27:55",
+    "dominios": [],
+    "drive_id": "1ePrruHcCdYOHuMnF1GQMzLKCI1_wwhB6",
+    "drive_md5": "a5e4f1e64b2a8d38c6cef49401b3c7c5",
+    "drive_rev": null,
+    "ocr": false,
+    "operador": "maxrouterx"
+  },
   "4432512c6acc4f5bdcee637561842cc08d33cf8210798baf20a18a5f40566884": {
     "arquivo": "sha256:4432512c6acc",
     "data": "2026-08-11T19:17:38",
@@ -39627,6 +39667,16 @@
     "dominios": [],
     "ocr": false,
     "operador": "maxwell"
+  },
+  "456f0e106414064afce62efdf854f6e135a3bf405e9f8ca16130478c11cb45ba": {
+    "arquivo": "drive:1euWIAb1xvO3pGrpHI8qBSIe0Qmm3ChLS",
+    "data": "2026-12-15T13:27:12",
+    "dominios": [],
+    "drive_id": "1euWIAb1xvO3pGrpHI8qBSIe0Qmm3ChLS",
+    "drive_md5": "1831039548e6d70b1ba273a4632e0fc2",
+    "drive_rev": null,
+    "ocr": false,
+    "operador": "maxrouterx"
   },
   "45ac92401a8240c23f9f6e977b7c260565a988873a558d1b781f7df4755a7d7e": {
     "arquivo": "sha256:45ac92401a82",
@@ -41178,6 +41228,16 @@
     "dominios": [],
     "ocr": false,
     "operador": "Max-RouterX"
+  },
+  "47b501867441e4a4aa33e277809cbee65cc80e11f3d5399203c8ee90abb269fd": {
+    "arquivo": "drive:1uNzysMdl460_e4D7eYQZI-DeEb653Fi4",
+    "data": "2026-12-15T13:26:44",
+    "dominios": [],
+    "drive_id": "1uNzysMdl460_e4D7eYQZI-DeEb653Fi4",
+    "drive_md5": "532647fc0782130430588b136dca867a",
+    "drive_rev": null,
+    "ocr": false,
+    "operador": "maxrouterx"
   },
   "4807f64b212bfe50f5d67492eef597cc78301b699bbafd40807d870d8b25a8ea": {
     "arquivo": "sha256:4807f64b212b",
@@ -52566,6 +52626,16 @@
     ],
     "ocr": false,
     "operador": "Max-RouterX"
+  },
+  "60d8448d4880141f40aee4d4383c3d72545d75c9aa83ba897fa7c64944d7932c": {
+    "arquivo": "drive:1IEFl2Q3760Cs4BFZM6b1-LobUNr2Preq",
+    "data": "2026-12-15T13:28:13",
+    "dominios": [],
+    "drive_id": "1IEFl2Q3760Cs4BFZM6b1-LobUNr2Preq",
+    "drive_md5": "620ae78190ccaa2f8a16ca4e3eb03b1f",
+    "drive_rev": null,
+    "ocr": false,
+    "operador": "maxrouterx"
   },
   "60e344a7e5f5bece582f9a2952b8cd61fe375223bee5004763bd5b41647c1b3a": {
     "arquivo": "sha256:60e344a7e5f5",
@@ -69637,6 +69707,16 @@
     "ocr": false,
     "operador": "Equipe-RouterX"
   },
+  "762fe9ac4d91b1ff2c3cae5629964d1b9ea0e1c598a8e98372c86b98989acb99": {
+    "arquivo": "drive:1lLC96w0Re8E48Ty8UbbZAgDt1oYV9lGD",
+    "data": "2026-12-15T13:26:03",
+    "dominios": [],
+    "drive_id": "1lLC96w0Re8E48Ty8UbbZAgDt1oYV9lGD",
+    "drive_md5": "1b6669808d93f74998788414333832a2",
+    "drive_rev": null,
+    "ocr": false,
+    "operador": "maxrouterx"
+  },
   "7636a8c20c426a0fd359ab149e22ecf3597888c0370e1e2ac15df6a2afb591b2": {
     "arquivo": "sha256:7636a8c20c42",
     "data": "2026-10-27T12:05:35",
@@ -78606,6 +78686,16 @@
     "ocr": false,
     "operador": "Equipe-RouterX"
   },
+  "7ca967c49cf536f3fff5a7bd2884a4269332b69f4cf04b6127f2f97e38d82d9a": {
+    "arquivo": "drive:1ak9aXn-oXHoVWt6nPVghxydcjLLc196V",
+    "data": "2026-12-15T13:28:43",
+    "dominios": [],
+    "drive_id": "1ak9aXn-oXHoVWt6nPVghxydcjLLc196V",
+    "drive_md5": "3a14dde1680c2be94d90f56bd426c28c",
+    "drive_rev": null,
+    "ocr": false,
+    "operador": "maxrouterx"
+  },
   "7cee820ce914475eb39c59ddf044e1c130491c6d631a82334097f839f9d430c3": {
     "arquivo": "sha256:7cee820ce914",
     "data": "2026-08-14T14:55:13",
@@ -81749,6 +81839,16 @@
     "ocr": false,
     "operador": "Max-RouterX"
   },
+  "84b0a2773f9b679e1fcc9b541b916dfd3034393835c8bbec922a58506611535e": {
+    "arquivo": "drive:1cYhSFVFBqQxP_TRNt28eJSoSSE2kTviT",
+    "data": "2026-12-15T13:26:52",
+    "dominios": [],
+    "drive_id": "1cYhSFVFBqQxP_TRNt28eJSoSSE2kTviT",
+    "drive_md5": "18e08483bf59da62b99930be878f63fb",
+    "drive_rev": null,
+    "ocr": false,
+    "operador": "maxrouterx"
+  },
   "84d9fb34e296c9cb444672c5e7da5cb962803c295371d0e8229e99cabef77ad8": {
     "arquivo": "drive:1MrzhqNQV09PyAAT6uFVjQJZ1V1JyArGQ",
     "data": "2026-12-10T14:22:17",
@@ -81844,6 +81944,16 @@
     "dominios": [],
     "ocr": false,
     "operador": "Max-RouterX"
+  },
+  "86c48b90060aa795336cfe9d611f95eb04967066c67b2c911e0110f27b1ff7d4": {
+    "arquivo": "drive:1otTlWKSjoBoMjpZFTPdz5p-4C_-xBcr8",
+    "data": "2026-12-15T13:28:07",
+    "dominios": [],
+    "drive_id": "1otTlWKSjoBoMjpZFTPdz5p-4C_-xBcr8",
+    "drive_md5": "7792893bcda2f3c3c92bc493d86d2353",
+    "drive_rev": null,
+    "ocr": false,
+    "operador": "maxrouterx"
   },
   "86ca121bcc36a78feb57b28c8f18dd94336070621ca3a8fffeca9ba2b15eeb5b": {
     "arquivo": "sha256:86ca121bcc36",
@@ -103779,6 +103889,16 @@
     ],
     "ocr": false,
     "operador": "Equipe-RouterX"
+  },
+  "abc24160cd0e85a9a7d447abb5ea88fecfb506b847e57429b6fa5f2331248396": {
+    "arquivo": "drive:15Y3bS2_bIDHpsZjUqBkoikIpxMRELXvc",
+    "data": "2026-12-15T13:27:56",
+    "dominios": [],
+    "drive_id": "15Y3bS2_bIDHpsZjUqBkoikIpxMRELXvc",
+    "drive_md5": "d62c3f35cb67eb87d0d985ac1d6738a6",
+    "drive_rev": null,
+    "ocr": false,
+    "operador": "maxrouterx"
   },
   "abdc9c68287a5fe20e3e24ea8dee11ad59f2780ce75e1f136b4702e1a8d89541": {
     "arquivo": "sha256:abdc9c68287a",
@@ -131160,6 +131280,16 @@
     "ocr": false,
     "operador": "maxwell"
   },
+  "df3c2c4d4fd840b5736b4a555bccfa655915fc2765a7779e3a90e51cba219924": {
+    "arquivo": "drive:1PmepHc1XGsocP6Cff5pU3opsGlCdYTLL",
+    "data": "2026-12-15T13:26:24",
+    "dominios": [],
+    "drive_id": "1PmepHc1XGsocP6Cff5pU3opsGlCdYTLL",
+    "drive_md5": "e14391f31562c247cbdcb18dd2c5bb47",
+    "drive_rev": null,
+    "ocr": false,
+    "operador": "maxrouterx"
+  },
   "df48c20eb6affc34fdb546d7941c4fa7743c45b20400b6742aefcbdc44061377": {
     "arquivo": "sha256:df48c20eb6af",
     "data": "2026-10-07T17:37:56",
@@ -141679,6 +141809,16 @@
     "ocr": false,
     "operador": "Equipe-RouterX"
   },
+  "eece0c936244bbc548ae6ad059800d83ee69947e9e6cc71fbe31e23a4507b43c": {
+    "arquivo": "drive:1dh0nl2gQ5m1maHsCSyF07rmN_N0tXKUm",
+    "data": "2026-12-15T13:28:23",
+    "dominios": [],
+    "drive_id": "1dh0nl2gQ5m1maHsCSyF07rmN_N0tXKUm",
+    "drive_md5": "21fd37cba834b9f96e359eab0acccb50",
+    "drive_rev": null,
+    "ocr": false,
+    "operador": "maxrouterx"
+  },
   "eef6e10b046fd89aad9ccb3b2d83d6be9c54d8ad36769dc9e2b4b273260177f7": {
     "arquivo": "sha256:eef6e10b046f",
     "data": "2026-08-27T11:36:24",
@@ -144450,6 +144590,16 @@
     "dominios": [],
     "ocr": false,
     "operador": "Max-RouterX"
+  },
+  "f59d23c0679366a3d56dea5df00547cadb4a53f6fe1a55639e74c858382626d6": {
+    "arquivo": "drive:17qj2rFhCo-x4Bu3WFJ2d8AuGBx2tQjRZ",
+    "data": "2026-12-15T13:27:12",
+    "dominios": [],
+    "drive_id": "17qj2rFhCo-x4Bu3WFJ2d8AuGBx2tQjRZ",
+    "drive_md5": "6d8393bb66e05384d4b732f5d8d2005d",
+    "drive_rev": null,
+    "ocr": false,
+    "operador": "maxrouterx"
   },
   "f5b87e5e1b1e317594ba751e7f22d14a0100836bb16964d167cf0600d34a96c1": {
     "arquivo": "sha256:f5b87e5e1b1e",
