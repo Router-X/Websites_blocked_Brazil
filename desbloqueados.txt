@@ -28,3 +28,4 @@ cointelegraph.com         | OF | -
 tradingview.com           | OF | -
 espacocasa.com            | OF | -
 agilize.com.br            | OF | -
+pagar.me                  | OF | -
