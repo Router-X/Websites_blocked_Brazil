@@ -10,7 +10,6 @@ pje.cloud
 pje.jus.br
 registro.br
 projudi.tjpr.jus.br
-registro.br
 
 # --- adicionados pela semente do notebook ---
 ov.br
